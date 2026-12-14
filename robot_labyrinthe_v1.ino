@@ -1,14 +1,3 @@
-la vitesse de marche avant.
-•   Remplacer la correction proportionnelle par un correcteur PID pour un centrage plus stable à
-    vitesse élevée.
-•   Ajouter un gyroscope ou des encodeurs de roue pour obtenir des virages de 90° indépendants
-    de la batterie et du sol.
-•   Exploiter la mémoire de cycle pour anticiper le prochain virage et ralentir uniquement à son
-    approche.
-
-                                              ANNEXES
-
-Annexe A – Programme de navigation, version 1
 // ============================================================
 // ROBOT DE LABYRINTHE : suivi du mur droit + centrage
 // Carte : Maker Nano (ATmega328P)
@@ -163,3 +152,19 @@ void loop() {
 
      int gauche = capteurGauche.readRangeSingleMillimeters();
      int avant = capteurAvant.readRangeSingleMillimeters();
+     int droite = capteurDroite.readRangeSingleMillimeters();
+
+     // 2) DECIDER puis 3) AGIR, par ordre de priorite
+     if (droite > OUVERTURE) {
+       tournerDroite();               // ouverture a droite : regle du mur droit
+     }
+     else if (avant > MUR_AVANT) {
+       centrer(gauche, droite);       // voie libre : on avance en se centrant
+     }
+     else if (gauche > OUVERTURE) {
+       tournerGauche();               // mur devant, passage a gauche
+     }
+     else {
+       demiTour();                    // impasse
+     }
+ }
